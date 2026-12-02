@@ -26,6 +26,7 @@
 #include <dt-bindings/soc/qcom,apr.h>
 #include <dt-bindings/sound/qcom,q6afe.h>
 #include <dt-bindings/sound/qcom,q6asm.h>
+#include <dt-bindings/usb/pd.h>
 #include "sm7250.dtsi"
 #include "pm8150.dtsi"
 #include "pm8150l.dtsi"
@@ -2188,8 +2189,10 @@
 
 /*
  * Type-C port. Live DT pdphy: vdd-pdphy = pm8150_l2 (L2A). Power Delivery
- * stays off (as on the Fairphone 4): plain Type-C current, 5 V only, so the
- * charger sees nothing new. No SuperSpeed lanes and no SBU switch yet.
+ * is on but at 5 V only (downstream also takes 9 V), so the charger sees
+ * nothing new. PD cannot stay off: a PD sink that gets no Source
+ * Capabilities sends Hard Reset, and TCPM answers each one by cycling
+ * VBUS, forever (Test 255). No SuperSpeed lanes and no SBU switch yet.
  */
 &pm7250b_typec {
 	vdd-pdphy-supply = <&vreg_l2a_3p1>;
@@ -2204,8 +2207,17 @@
 		try-power-role = "sink";
 		self-powered;
 
-		typec-power-opmode = "default";
-		pd-disable;
+		/* Source: downstream's PDO. Sink: its 5 V PDO only. */
+		source-pdos = <PDO_FIXED(5000, 900,
+					 PDO_FIXED_SUSPEND |
+					 PDO_FIXED_USB_COMM |
+					 PDO_FIXED_DATA_SWAP |
+					 PDO_FIXED_DUAL_ROLE)>;
+		sink-pdos = <PDO_FIXED(5000, 3000,
+				       PDO_FIXED_USB_COMM |
+				       PDO_FIXED_DATA_SWAP |
+				       PDO_FIXED_DUAL_ROLE)>;
+		op-sink-microwatt = <2500000>;
 
 		vbus-supply = <&pm7250b_vbus>;
 
