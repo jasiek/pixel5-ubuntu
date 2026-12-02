@@ -2148,11 +2148,80 @@
 	status = "okay";
 };
 
+/*
+ * Dual role (P9.3). The Type-C port (pm7250b_typec, TCPM) switches the
+ * controller between device and host; with no role set it stays a device,
+ * so the gadget does not depend on the Type-C modules.
+ */
 &usb_1 {
-	dr_mode = "peripheral";
+	dr_mode = "otg";
+	usb-role-switch;
 	maximum-speed = "high-speed";
 	qcom,select-utmi-as-pipe-clk;
 	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			usb_1_hs_out: endpoint {
+				remote-endpoint = <&pm7250b_hs_in>;
+			};
+		};
+	};
+};
+
+/*
+ * VBUS out: the PM7250B's own OTG boost. Downstream uses it as the default
+ * source (live DT pdphy vbus-supply = smb5-vbus, qcom,otg-cl-ua 1.5 A) and
+ * the external TPS boost (PM8150 GPIO 8, TLMM 93) only with a wireless
+ * charger or for low-power devices; that one is not described.
+ */
+&pm7250b_vbus {
+	regulator-min-microamp = <500000>;
+	regulator-max-microamp = <1500000>;
+	status = "okay";
+};
+
+/*
+ * Type-C port. Live DT pdphy: vdd-pdphy = pm8150_l2 (L2A). Power Delivery
+ * stays off (as on the Fairphone 4): plain Type-C current, 5 V only, so the
+ * charger sees nothing new. No SuperSpeed lanes and no SBU switch yet.
+ */
+&pm7250b_typec {
+	vdd-pdphy-supply = <&vreg_l2a_3p1>;
+	status = "okay";
+
+	connector {
+		compatible = "usb-c-connector";
+		label = "USB-C";
+
+		power-role = "dual";
+		data-role = "dual";
+		try-power-role = "sink";
+		self-powered;
+
+		typec-power-opmode = "default";
+		pd-disable;
+
+		vbus-supply = <&pm7250b_vbus>;
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+
+				pm7250b_hs_in: endpoint {
+					remote-endpoint = <&usb_1_hs_out>;
+				};
+			};
+		};
+	};
 };
 
 &usb_1_hsphy {
