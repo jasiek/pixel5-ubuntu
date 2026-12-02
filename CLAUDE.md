@@ -56,7 +56,11 @@ project at `../ubuntu-touch-pixel2`; same methods, rules and lessons.
   (`scripts/build-mainline-test.sh default`, header v2 with its own DTB;
   since Test 250 release `geb76aa45a530` with display, touch, speakers,
   microphone, CDSP, a sleeping ADSP, the display power fix 0013, USB at
-  172.16.43.1 and the Venus video decoder and encoder). Back to the previous
+  172.16.43.1 and the Venus video decoder and encoder; since Test 266 its
+  DTB also has the Type-C port: USB host mode with 5 V out, PD sink at 5 V).
+  Back to the same release without the Type-C DTB:
+  `fastboot flash boot_b build/backup/boot_b-mainline-geb76aa45a530-2026-12-02.img`.
+  Back to the previous
   mainline (decoder only):
   `fastboot flash boot_b build/backup/boot_b-mainline-g0045cc71298c-2026-11-22.img`.
   Back to downstream: `fastboot flash boot_b build/backup/boot_b-downstream-2026-11-20.img`
