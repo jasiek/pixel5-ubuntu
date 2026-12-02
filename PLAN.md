@@ -172,7 +172,7 @@ Desk check: `docs/log.md`, 2026-12-02. The three adapters on the Mac ("USB C Vid
   - Gate: the dock's LAN links at 5 Gb/s in both plug orientations.
 - [ ] **P9.5** DisplayPort (3–7 days, only if P9.2 answered): `mdss_dp` node (new `qcom,sm7250-dp`; DP clocks are already in dispcc-sm8250, the PHY clock parents are not described yet), a second DPU interface, FSA4480 as SBU mux (driver is upstream), `CONFIG_TYPEC_DP_ALTMODE`.
   - Gate, in order, log each: the partner lists SVID `ff01`; AUX reads the monitor's EDID; a `modetest` pattern shows through the "USB C Video Adaptor"; then the Samsung adapter and the dock.
-- [ ] **P9.6** Fallback if P9.2 or P9.5 fails (owner picks): (a) a DisplayLink adapter (none of the attached ones is; needs P9.3, `evdi`, and Synaptics' closed daemon, arm64 build to be checked; or a USB 2 DL-1x5 adapter with the in-kernel `udl`); (b) no adapter: stream the screen with the Venus encoder (P8.3) to the Mac or a TV.
+- [ ] **P9.6** Fallback if P9.2 or P9.5 fails (owner picks): (a) a DisplayLink adapter (none of the attached ones is). Cheapest and simplest: a used USB 2 one (DL-165/DL-195, e.g. Plugable UGA-165) with the in-kernel `udl` driver: needs only P9.3, no SuperSpeed, no closed code, up to 1080p. A USB 3 one (DL-3xxx/6xxx) needs P9.3, `evdi` and Synaptics' closed daemon (their release notes list an aarch64 binary; untested by us); (b) no adapter: stream the screen with the Venus encoder (P8.3) to the Mac or a TV.
 
 ## Parked (research problems; pick up only on request)
 Cameras (no SM7250 CAMSS, no IMX363/IMX481 drivers), rear fingerprint (TrustZone), wireless charging (P9382), 5G NR and VoLTE (unproven anywhere), NFC (ST21NFC fit unverified), modem data/SMS on downstream (needs a SIM).
