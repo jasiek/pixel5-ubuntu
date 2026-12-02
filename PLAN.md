@@ -2,7 +2,7 @@
 
 **Goal:** the Pixel 5 (redfin, SM7250) powers on straight into plain Ubuntu 24.04 arm64, reachable over SSH (USB and wifi). No Android at runtime. Same approach as the Pixel 2 project (`../ubuntu-touch-pixel2`): everything built from source, pinned submodules, rootfs on userdata.
 
-## ▶ RESUME HERE: P7.2 gate (someone else flashes a phone from the README). Release `geb76aa45a530` on boot_b (Test 250: Venus decoder and encoder; Test 212: patch 0013, USB 172.16.43.1). Suspend accepted at 47 mA (AOSS sleep open, Tests 204-210). Video (Phase 8): decode works and is flashed; encode works and is flashed (P8.3, Tests 249-251: patches 0016/0017; 1080p at 154 fps for +0.89 W). Open owner items: P7.2 gate, nairo licence.
+## ▶ RESUME HERE: P7.2 gate (someone else flashes a phone from the README). Release `geb76aa45a530` on boot_b (Test 250: Venus decoder and encoder; Test 212: patch 0013, USB 172.16.43.1). Suspend accepted at 47 mA (AOSS sleep open, Tests 204-210). Video (Phase 8): decode works and is flashed; encode works and is flashed (P8.3, Tests 249-251: patches 0016/0017; 1080p at 154 fps for +0.89 W). Open owner items: P7.2 gate, nairo licence. Phase 9 (external screen, owner 2026-12-02): next is P9.2, needs the phone on USB or wifi.
 
 ---
 
@@ -160,6 +160,19 @@ Research: `docs/research/video.md` (IRIS1 core, SM8150-style videocc, TZ PAS 9).
   5.8 mJ/frame) vs x264 2.05 W (28.5 mJ/frame).*
 - [x] **P8.4** H.264 decode through V4L2 (`v4l2h264dec`): bit-exact, about 200-230 fps at
   1080p with a third of libavcodec's CPU time (Tests 221-223).
+
+## Phase 9: External screen over USB-C (owner request 2026-12-02)
+Desk check: `docs/log.md`, 2026-12-02. The three adapters on the Mac ("USB C Video Adaptor" 25a4:9311, a Samsung one, the VIA Labs dock) are all DisplayPort alt-mode adapters, so each needs DP alt mode from the phone. Google ships that disabled; whether the board is wired for it is **unproven**.
+- [x] **P9.1** Desk check. _Done 2026-12-02: the SoC side is there (DP controller 0xae90000, USB3/DP combo PHY 0x88e8000, stock `msm_drm` built with DP). `sde_dp` is `disabled` in the downstream source and in the live DT, and the stock kernel cannot negotiate DP alt mode (`TYPEC_DP_ALTMODE` and `USB_PD_POLICY` off). Open: is the SBU/AUX switch (FSA4480, I2C 0x43) fitted? Our mainline USB is device-only at high speed: no Type-C driver, no VBUS out, no SuperSpeed PHY._
+- [ ] **P9.2** Gate A (2 min, over SSH, nothing flashed): is the AUX switch fitted? One read of one address on the powered haptics bus (`i2c@98c000`): `i2cget -y <bus> 0x43 0x00` (needs `i2c-dev`).
+  - Answers: DP alt mode is possible in principle, go on to P9.5 after P9.3/P9.4. NACK: no AUX path through that chip, DP alt mode is very likely out (another mux is not excluded); do P9.3 for USB host only, then P9.6.
+- [ ] **P9.3** USB-C host mode on mainline (tethered image, 1–2 days): `pm7250b_typec` (TCPM) + `usb-c-connector`, `dr_mode = "otg"` with `usb-role-switch`, VBUS out from the external boost as `vbus-supply` (downstream `ext_boost`: PM8150 GPIO 8 enable, TLMM 93 switch, 5.1 V). Every adapter needs this, a DisplayLink one too.
+  - Gate: a USB keyboard or the dock's Ethernet enumerates; on the Mac cable the gadget (172.16.43.1) still comes up and the 80/70 charge hold still works (the charger and Type-C drivers share the PM7250B Type-C block).
+- [ ] **P9.4** SuperSpeed (about 1 day): combo PHY node at 0x88e8000 (try `qcom,sm8250-qmp-usb3-dp-phy`; 0.88 V from the fixed regulator on PM8150L GPIO 12, L9A 1.2 V), `maximum-speed = "super-speed"`, orientation from the Type-C port.
+  - Gate: the dock's LAN links at 5 Gb/s in both plug orientations.
+- [ ] **P9.5** DisplayPort (3–7 days, only if P9.2 answered): `mdss_dp` node (new `qcom,sm7250-dp`; DP clocks are already in dispcc-sm8250, the PHY clock parents are not described yet), a second DPU interface, FSA4480 as SBU mux (driver is upstream), `CONFIG_TYPEC_DP_ALTMODE`.
+  - Gate, in order, log each: the partner lists SVID `ff01`; AUX reads the monitor's EDID; a `modetest` pattern shows through the "USB C Video Adaptor"; then the Samsung adapter and the dock.
+- [ ] **P9.6** Fallback if P9.2 or P9.5 fails (owner picks): (a) a DisplayLink adapter (none of the attached ones is; needs P9.3, `evdi`, and Synaptics' closed daemon, arm64 build to be checked; or a USB 2 DL-1x5 adapter with the in-kernel `udl`); (b) no adapter: stream the screen with the Venus encoder (P8.3) to the Mac or a TV.
 
 ## Parked (research problems; pick up only on request)
 Cameras (no SM7250 CAMSS, no IMX363/IMX481 drivers), rear fingerprint (TrustZone), wireless charging (P9382), 5G NR and VoLTE (unproven anywhere), NFC (ST21NFC fit unverified), modem data/SMS on downstream (needs a SIM).
