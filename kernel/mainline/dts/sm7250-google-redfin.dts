@@ -2219,6 +2219,29 @@
 				       PDO_FIXED_DUAL_ROLE)>;
 		op-sink-microwatt = <2500000>;
 
+		/*
+		 * Discover Identity answer: a USB host and device, USB 2 only
+		 * (Google's IDs as downstream; layout as the Pixel 6 DTS).
+		 */
+		sink-vdos = <VDO_IDH(1, 1, IDH_PTYPE_PERIPH, 0,
+				     IDH_PTYPE_DFP_HOST, 2, 0x18d1)
+			     VDO_CERT(0x0)
+			     VDO_PRODUCT(0x4ee1, 0x0)
+			     VDO_UFP(UFP_VDO_VER1_2,
+				     DEV_USB2_CAPABLE,
+				     UFP_RECEPTACLE, 0,
+				     AMA_VCONN_NOT_REQ, 0,
+				     UFP_ALTMODE_NOT_SUPP,
+				     UFP_USB2_ONLY)
+			     /* padding */ 0
+			     VDO_DFP(DFP_VDO_VER1_1,
+				     HOST_USB2_CAPABLE,
+				     DFP_RECEPTACLE, 0)>;
+		sink-vdos-v1 = <VDO_IDH(1, 1, IDH_PTYPE_PERIPH, 0,
+					0, 0, 0x18d1)
+				VDO_CERT(0x0)
+				VDO_PRODUCT(0x4ee1, 0x0)>;
+
 		vbus-supply = <&pm7250b_vbus>;
 
 		ports {
